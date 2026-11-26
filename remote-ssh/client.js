@@ -75,7 +75,10 @@ window.__ModuleLoader__.load({
       'profile.form.jumpHost': '跳板机地址',
       'profile.form.jumpPort': '跳板机端口',
       'profile.form.jumpUsername': '跳板机用户名',
-      'profile.form.jumpHint': '跳板机使用 SSH config、SSH Agent 或默认私钥认证；目标机的密码认证不会用于跳板机。',
+      'profile.form.jumpKeyPath': '跳板机私钥文件',
+      'profile.form.jumpKeyPathHint': '留空则跳板机使用 SSH config、SSH Agent 或默认密钥；填写后用这个密钥单独连接跳板机。',
+      'profile.form.jumpPassphrase': '跳板机私钥口令',
+      'profile.form.jumpHint': '跳板机默认使用 SSH config、SSH Agent 或默认密钥；目标机的密码不会用于跳板机。',
       'profile.form.save': '保存',
       'profile.form.saving': '正在保存…',
       'profile.form.required': '请填写名称、服务器地址和用户名。',
@@ -93,6 +96,7 @@ window.__ModuleLoader__.load({
       'files.pathPlaceholder': '输入远端绝对路径',
       'files.go': '前往',
       'files.useFolder': '设为工作目录',
+      'files.openWorkspace': '在工作区打开',
       'files.currentFolder': '当前工作目录',
       'files.empty': '这个目录是空的。',
       'files.truncated': '目录条目过多，只显示前 4000 项。',
@@ -139,6 +143,48 @@ window.__ModuleLoader__.load({
       'tunnels.statusFailed': '失败',
       'tunnels.formError': '请填写有效的远端端口（1–65535）。',
       'tunnels.remoteHostHint': '默认 127.0.0.1，即服务器本机。',
+      'errors.workspaceDirMissing': '远端目录不存在，请重新选择。',
+      'errors.workspaceStartTimeout': '远端 dsh 启动超时，请查看服务器上的 ~/.dsh/remote-web-<端口>.log。',
+      'errors.workspaceStartFailed': '远端 dsh 启动失败。',
+      'errors.workspacePortBusy': '本机端口已被占用，请关掉占用它的程序后再打开。',
+      'errors.workspaceNoPort': '3080–3199 没有可用端口。',
+      'errors.workspaceNotFound': '这个工作区已不存在。',
+      'errors.duplicateWorkspace': '已有同名的工作区。',
+      'errors.invalidWorkspace': '工作区填写不完整。',
+      'errors.hostOutdated': 'Host 侧还没加载这个功能——插件代码更新后需要重启 DSH。',
+      'workspaces.label': '服务器工作区',
+      'workspaces.title': '服务器工作区',
+      'workspaces.subtitle': '把服务器上的一个目录做成独立入口。打开后由服务器上的 dsh 在该目录里运行 agent，本机只负责端口转发和窗口。',
+      'workspaces.new': '新建工作区',
+      'workspaces.empty': '还没有服务器工作区。新建一个，选择连接和远端目录。',
+      'workspaces.name': '名称',
+      'workspaces.profile': '连接',
+      'workspaces.dir': '远端目录',
+      'workspaces.dirHint': '绝对路径或 ~，例如 /home/lewis/project。',
+      'workspaces.open': '打开',
+      'workspaces.opening': '正在启动…',
+      'workspaces.stop': '停止',
+      'workspaces.delete': '删除',
+      'workspaces.deleteConfirm': '删除这个工作区？服务器上的 dsh 进程会被停止。',
+      'workspaces.running': '运行中',
+      'workspaces.idle': '未运行',
+      'workspaces.port': '端口',
+      'workspaces.agentHint': '该窗口里的 agent 在服务器上运行，读写文件和执行命令都在服务器。',
+      'workspaces.windowBlocked': '已就绪，但没能自动打开窗口。手动打开这个地址：',
+      'workspaces.browse': '浏览目录',
+      'workspaces.useFolder': '选用此目录',
+      'workspaces.formTitle': '新建服务器工作区',
+      'workspaces.pickTitle': '添加服务器工作区',
+      'workspaces.pickHint': '进入目标目录，点「在这里打开」即可。名称按目录名自动生成。',
+      'workspaces.openHere': '在这里打开',
+      'workspaces.editTitle': '编辑服务器工作区',
+      'workspaces.formHint': '打开时会在这个目录启动 dsh web，并把端口转发到本机。',
+      'workspaces.save': '保存',
+      'workspaces.saveAndOpen': '保存并打开',
+      'workspaces.saving': '正在保存…',
+      'workspaces.dirRequired': '请选择或填写远端目录。',
+      'workspaces.profileRequired': '请选择连接。',
+      'workspaces.needConnect': '先连接这个 SSH 配置，才能浏览远端目录。',
     }
 
     const en = {
@@ -209,7 +255,10 @@ window.__ModuleLoader__.load({
       'profile.form.jumpHost': 'Jump host',
       'profile.form.jumpPort': 'Jump port',
       'profile.form.jumpUsername': 'Jump username',
-      'profile.form.jumpHint': 'The jump host uses SSH config, the SSH agent, or default keys; the target password is not used for the jump host.',
+      'profile.form.jumpKeyPath': 'Jump host private key',
+      'profile.form.jumpKeyPathHint': 'Leave blank to let the jump host use SSH config, the SSH agent, or default keys; a file here connects to the jump host with that key alone.',
+      'profile.form.jumpPassphrase': 'Jump key passphrase',
+      'profile.form.jumpHint': 'The jump host uses SSH config, the SSH agent, or default keys by default; the target password is never used for the jump host.',
       'profile.form.save': 'Save',
       'profile.form.saving': 'Saving…',
       'profile.form.required': 'Name, server, and username are required.',
@@ -227,6 +276,7 @@ window.__ModuleLoader__.load({
       'files.pathPlaceholder': 'Enter an absolute remote path',
       'files.go': 'Go',
       'files.useFolder': 'Use as working directory',
+      'files.openWorkspace': 'Open in workspace',
       'files.currentFolder': 'Working directory',
       'files.empty': 'This directory is empty.',
       'files.truncated': 'Too many entries; the first 4000 are shown.',
@@ -273,6 +323,48 @@ window.__ModuleLoader__.load({
       'tunnels.statusFailed': 'Failed',
       'tunnels.formError': 'Enter a valid remote port (1–65535).',
       'tunnels.remoteHostHint': 'Defaults to 127.0.0.1 on the server.',
+      'errors.workspaceDirMissing': 'That remote directory does not exist; pick another one.',
+      'errors.workspaceStartTimeout': 'The remote dsh did not start in time; read ~/.dsh/remote-web-<port>.log on the server.',
+      'errors.workspaceStartFailed': 'The remote dsh could not be started.',
+      'errors.workspacePortBusy': 'That local port is already in use; stop whatever owns it and open the workspace again.',
+      'errors.workspaceNoPort': 'No free port between 3080 and 3199.',
+      'errors.workspaceNotFound': 'That server workspace no longer exists.',
+      'errors.duplicateWorkspace': 'A server workspace already uses that name.',
+      'errors.invalidWorkspace': 'The server workspace is incomplete.',
+      'errors.hostOutdated': 'The Host has not loaded this action yet; updated plugin code needs a DSH restart.',
+      'workspaces.label': 'Server workspaces',
+      'workspaces.title': 'Server workspaces',
+      'workspaces.subtitle': 'Open one directory on a server as its own entry. The dsh running there works in that directory; this machine only forwards the port and opens the window.',
+      'workspaces.new': 'New workspace',
+      'workspaces.empty': 'No server workspaces yet. Add one with a connection and a remote directory.',
+      'workspaces.name': 'Name',
+      'workspaces.profile': 'Connection',
+      'workspaces.dir': 'Remote directory',
+      'workspaces.dirHint': 'An absolute path or ~, for example /home/lewis/project.',
+      'workspaces.open': 'Open',
+      'workspaces.opening': 'Starting…',
+      'workspaces.stop': 'Stop',
+      'workspaces.delete': 'Delete',
+      'workspaces.deleteConfirm': 'Delete this server workspace? Its dsh process on the server is stopped.',
+      'workspaces.running': 'Running',
+      'workspaces.idle': 'Not running',
+      'workspaces.port': 'Port',
+      'workspaces.agentHint': 'The agent in that window runs on the server; files and commands are the server\'s.',
+      'workspaces.windowBlocked': 'Ready, but the window could not be opened. Open this address manually:',
+      'workspaces.browse': 'Browse',
+      'workspaces.useFolder': 'Use this directory',
+      'workspaces.formTitle': 'New server workspace',
+      'workspaces.pickTitle': 'Add a server workspace',
+      'workspaces.pickHint': 'Step into the directory and choose Open here. The name comes from the directory.',
+      'workspaces.openHere': 'Open here',
+      'workspaces.editTitle': 'Edit server workspace',
+      'workspaces.formHint': 'Opening it starts dsh web in this directory and forwards its port to this machine.',
+      'workspaces.save': 'Save',
+      'workspaces.saveAndOpen': 'Save and open',
+      'workspaces.saving': 'Saving…',
+      'workspaces.dirRequired': 'Pick or type a remote directory.',
+      'workspaces.profileRequired': 'Choose a connection.',
+      'workspaces.needConnect': 'Connect this SSH profile first to browse remote directories.',
     }
 
     async function callApi(action, payload = {}) {
@@ -321,6 +413,15 @@ window.__ModuleLoader__.load({
         'dialog-unavailable': 'errors.dialogUnavailable',
         'not-directory': 'errors.notDirectory',
         'not-accessible': 'errors.notAccessible',
+        'workspace-dir-missing': 'errors.workspaceDirMissing',
+        'workspace-start-timeout': 'errors.workspaceStartTimeout',
+        'workspace-start-failed': 'errors.workspaceStartFailed',
+        'workspace-port-busy': 'errors.workspacePortBusy',
+        'workspace-no-port': 'errors.workspaceNoPort',
+        'workspace-not-found': 'errors.workspaceNotFound',
+        'duplicate-workspace': 'errors.duplicateWorkspace',
+        'invalid-workspace': 'errors.invalidWorkspace',
+        'unknown-action': 'errors.hostOutdated',
       }[failure?.code]
       const detail = typeof failure?.message === 'string' ? failure.message : ''
       if (known !== undefined) {
@@ -441,6 +542,9 @@ window.__ModuleLoader__.load({
         jumpHost: profile?.jump?.host ?? '',
         jumpPort: String(profile?.jump?.port ?? 22),
         jumpUsername: profile?.jump?.username ?? '',
+        jumpKeyPath: profile?.jump?.keyPath ?? '',
+        jumpPassphrase: '',
+        hasJumpPassphrase: Boolean(profile?.jump?.hasPassphrase),
         password: '',
         passphrase: '',
         hasPassword: Boolean(profile?.hasPassword),
@@ -471,6 +575,9 @@ window.__ModuleLoader__.load({
             port: jumpPort,
             username: draft.jumpUsername.trim(),
           }
+          const jumpKeyPath = draft.jumpKeyPath.trim()
+          if (jumpKeyPath !== '') jump.keyPath = jumpKeyPath
+          if (jumpKeyPath !== '' && draft.jumpPassphrase !== '') jump.passphrase = draft.jumpPassphrase
         }
         if (draft.authMethod === 'password' && draft.password === '' && !draft.hasPassword) {
           setError(t('profile.form.passwordRequired'))
@@ -531,20 +638,20 @@ window.__ModuleLoader__.load({
         document.addEventListener('keydown', onKeyDown, true)
         return () => document.removeEventListener('keydown', onKeyDown, true)
       }, [])
-      const [picking, setPicking] = useState(false)
-      const browseKeyFile = async () => {
-        setPicking(true)
+      const [picking, setPicking] = useState('')
+      const browseKeyFile = async (field) => {
+        setPicking(field)
         try {
           const picked = await onPickKeyFile()
           if (typeof picked === 'string' && picked.length > 0) {
-            update('keyPath', picked)
+            update(field, picked)
             setError('')
           }
         } catch (failure) {
           const described = describeFailure(t, failure)
           setError(described.message)
         } finally {
-          setPicking(false)
+          setPicking('')
         }
       }
       return el('div', {
@@ -623,10 +730,10 @@ window.__ModuleLoader__.load({
                 onChange: event => update('keyPath', event.target.value),
               }),
               el(Button, {
-                label: picking ? t('profile.form.picking') : t('profile.form.browse'),
+                label: picking === 'keyPath' ? t('profile.form.picking') : t('profile.form.browse'),
                 variant: 'secondary',
-                disabled: picking || saving,
-                onClick: () => { void browseKeyFile() },
+                disabled: picking !== '' || saving,
+                onClick: () => { void browseKeyFile('keyPath') },
               }),
             ),
             ) : null,
@@ -684,6 +791,34 @@ window.__ModuleLoader__.load({
                   onChange: event => update('jumpUsername', event.target.value),
                 }),
               ),
+              draft.jumpHost.trim() !== '' ? el(Field, {
+                label: t('profile.form.jumpKeyPath'),
+                hint: t('profile.form.jumpKeyPathHint'),
+              },
+              el('div', { className: 'rssh-input-with-action' },
+                el('input', {
+                  className: 'rssh-input', value: draft.jumpKeyPath, spellCheck: false,
+                  placeholder: 'C:\\Users\\you\\.ssh\\bastion_ed25519',
+                  onChange: event => update('jumpKeyPath', event.target.value),
+                }),
+                el(Button, {
+                  label: picking === 'jumpKeyPath' ? t('profile.form.picking') : t('profile.form.browse'),
+                  variant: 'secondary',
+                  disabled: picking !== '' || saving,
+                  onClick: () => { void browseKeyFile('jumpKeyPath') },
+                }),
+              ),
+              ) : null,
+              draft.jumpHost.trim() !== '' && draft.jumpKeyPath.trim() !== '' ? el(Field, {
+                label: t('profile.form.jumpPassphrase'),
+                hint: draft.hasJumpPassphrase ? t('profile.form.secretSaved') : null,
+              },
+              el('input', {
+                className: 'rssh-input', type: 'password', value: draft.jumpPassphrase, autoComplete: 'new-password',
+                placeholder: draft.hasJumpPassphrase ? '••••••••' : '',
+                onChange: event => update('jumpPassphrase', event.target.value),
+              }),
+              ) : null,
             ),
             el('p', { className: 'rssh-hint' }, t('profile.form.jumpHint')),
           ),
@@ -769,6 +904,24 @@ window.__ModuleLoader__.load({
           setBusy('')
         }
       }, [clearFailure, report])
+
+      const openAsWorkspace = useCallback(async (folder) => {
+        const profile = snapshot.profiles.find(candidate => candidate.id === selectedId)
+        if (!profile || !folder) return
+        setBusy('workspace')
+        clearFailure()
+        try {
+          const opened = await callApi('workspace/open-path', { profileId: profile.id, dir: folder })
+          if (!opened.windowOpened) {
+            setFailure({ message: t('workspaces.windowBlocked'), detail: opened.url, retry: null })
+          }
+          await refresh()
+        } catch (error) {
+          report(error, () => { void openAsWorkspace(folder) })
+        } finally {
+          setBusy('')
+        }
+      }, [clearFailure, refresh, report, selectedId, snapshot.profiles, t])
 
       useEffect(() => {
         void refresh()
@@ -1226,8 +1379,10 @@ window.__ModuleLoader__.load({
                         cwd,
                         home: selected.home || '',
                         busy: busy === 'files',
+                        workspaceBusy: busy === 'workspace',
                         onBrowse: (target) => void loadDirectory(selected, target),
                         onUseFolder: (folder) => setCwd(folder),
+                        onOpenWorkspace: (folder) => { void openAsWorkspace(folder) },
                         onRefresh: () => void loadDirectory(selected, path || listing?.path || selected.defaultDir || selected.home),
                       }) : null,
                       tab === 'tasks' ? el(TasksPane, {
@@ -1286,7 +1441,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function FilesPane({ t, listing, path, cwd, home, busy, onBrowse, onUseFolder, onRefresh }) {
+    function FilesPane({ t, listing, path, cwd, home, busy, workspaceBusy, onBrowse, onUseFolder, onOpenWorkspace, onRefresh }) {
       const [draftPath, setDraftPath] = useState(path || '')
       useEffect(() => { setDraftPath(path || '') }, [path])
       const entries = Array.isArray(listing?.entries) ? listing.entries : []
@@ -1337,6 +1492,12 @@ window.__ModuleLoader__.load({
           el(Button, {
             label: t('files.useFolder'), variant: 'secondary', small: true,
             disabled: busy || !listing, onClick: () => onUseFolder(current),
+          }),
+          el(Button, {
+            label: workspaceBusy ? t('workspaces.opening') : t('files.openWorkspace'),
+            variant: 'primary', small: true,
+            disabled: busy || workspaceBusy || !listing,
+            onClick: () => onOpenWorkspace(current),
           }),
         ),
         el('div', { className: 'rssh-files' },
@@ -1533,6 +1694,336 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function WorkspaceIcon({ size = 18 }) {
+      return el('svg', {
+        viewBox: '0 0 24 24', width: size, height: size, 'aria-hidden': true, focusable: 'false',
+        style: { display: 'block' },
+      },
+      el('rect', { x: 2.5, y: 3.5, width: 19, height: 7, rx: 2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.5 }),
+      el('rect', { x: 2.5, y: 13.5, width: 19, height: 7, rx: 2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.5 }),
+      el('circle', { cx: 6, cy: 7, r: 1.1, fill: 'currentColor' }),
+      el('circle', { cx: 6, cy: 17, r: 1.1, fill: 'currentColor' }),
+      el('path', { d: 'M16 7h3M16 17h3', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }),
+      )
+    }
+
+    /** Directory picker for adding a server workspace: choose a connection, step into folders, open here. */
+    function WorkspacePicker({ t, profiles, initialProfileId, onCancel, onPick }) {
+      const [profileId, setProfileId] = useState(initialProfileId)
+      const [listing, setListing] = useState(null)
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+
+      const load = useCallback(async (profile, target) => {
+        if (profile === '') return
+        setBusy(true)
+        setError('')
+        try {
+          const next = await callApi('fs/list', { profile, path: target || undefined })
+          setListing(next)
+        } catch (failure) {
+          setError(describeFailure(t, failure).message)
+        } finally {
+          setBusy(false)
+        }
+      }, [t])
+
+      useEffect(() => {
+        setListing(null)
+        void load(profileId, undefined)
+      }, [load, profileId])
+
+      useEffect(() => {
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') return
+          event.stopPropagation()
+          onCancel()
+        }
+        document.addEventListener('keydown', onKeyDown, true)
+        return () => document.removeEventListener('keydown', onKeyDown, true)
+      }, [onCancel])
+
+      const current = listing?.path ?? ''
+      const crumbs = pathCrumbs(current)
+      const directories = listing === null ? [] : listing.entries.filter(entry => entry.type === 'd')
+      return el('div', {
+        className: 'rssh-overlay',
+        role: 'dialog',
+        'aria-modal': true,
+        'aria-label': t('workspaces.pickTitle'),
+      },
+      el('div', { className: 'rssh-dialog' },
+        el('div', { className: 'rssh-dialog-head' },
+          el('div', null,
+            el('h2', { className: 'rssh-dialog-title' }, t('workspaces.pickTitle')),
+            el('p', { className: 'rssh-dialog-subtitle' }, t('workspaces.pickHint')),
+          ),
+          el(Button, { label: t('common.cancel'), variant: 'ghost', small: true, onClick: onCancel }),
+        ),
+        el('div', { className: 'rssh-form' },
+          profiles.length > 1 ? el(Field, { label: t('workspaces.profile') },
+            el('select', {
+              className: 'rssh-input', value: profileId,
+              onChange: event => setProfileId(event.target.value),
+            }, profiles.map(profile => el('option', { key: profile.id, value: profile.id }, profile.name))),
+          ) : null,
+          el('div', { className: 'rssh-pathbar' },
+            el(Button, {
+              label: '↑', title: t('files.up'), variant: 'ghost', small: true,
+              disabled: busy || current === '' || current === '/',
+              onClick: () => { void load(profileId, parentPath(current)) },
+            }),
+            el(Button, {
+              label: t('files.home'), variant: 'ghost', small: true,
+              disabled: busy || !listing?.home,
+              onClick: () => { void load(profileId, listing?.home) },
+            }),
+            el('div', { className: 'rssh-crumbs' },
+              crumbs.map((crumb, index) => el(React.Fragment, { key: crumb.path },
+                index > 0 ? el('span', { className: 'rssh-crumb-sep' }, '/') : null,
+                el('button', {
+                  type: 'button',
+                  className: `rssh-crumb${crumb.path === current ? ' is-current' : ''}`,
+                  onClick: () => { void load(profileId, crumb.path) },
+                }, crumb.label),
+              )),
+            ),
+          ),
+          el('div', { className: 'rssh-ws-browser' },
+            busy && listing === null
+              ? el('div', { className: 'rssh-files-empty' }, t('common.loading'))
+              : directories.length === 0
+                ? el('div', { className: 'rssh-files-empty' }, t('files.empty'))
+                : directories.slice(0, 300).map(entry => el('button', {
+                  key: entry.name,
+                  type: 'button',
+                  className: 'rssh-ws-browser-row',
+                  disabled: busy,
+                  onClick: () => { void load(profileId, joinPath(listing.path, entry.name)) },
+                }, entry.name)),
+          ),
+          error ? el('p', { className: 'rssh-form-error', role: 'alert' }, error) : null,
+          el('div', { className: 'rssh-form-actions' },
+            el(Button, { label: t('common.cancel'), variant: 'ghost', onClick: onCancel }),
+            el(Button, {
+              label: busy ? t('common.loading') : t('workspaces.openHere'),
+              variant: 'primary',
+              disabled: busy || current === '',
+              onClick: () => onPick(profileId, current),
+            }),
+          ),
+        ),
+      ),
+      )
+    }
+
+    /** Server workspaces: remote directories opened as their own dsh web window. */
+    function WorkspacesPage({ t }) {
+      const [workspaces, setWorkspaces] = useState([])
+      const [profiles, setProfiles] = useState([])
+      const [loading, setLoading] = useState(true)
+      const [failure, setFailure] = useState(null)
+      const [busy, setBusy] = useState('')
+      const [notice, setNotice] = useState(null)
+      const [picker, setPicker] = useState(null)
+      const [deleteTarget, setDeleteTarget] = useState(null)
+
+      const refresh = useCallback(async () => {
+        try {
+          const [nextWorkspaces, snapshot] = await Promise.all([
+            callApi('workspace/list'),
+            callApi('state'),
+          ])
+          setWorkspaces(nextWorkspaces)
+          setProfiles(snapshot.profiles)
+        } catch (error) {
+          setFailure(describeFailure(t, error))
+        } finally {
+          setLoading(false)
+        }
+      }, [t])
+
+      useEffect(() => {
+        void refresh()
+        const timer = setInterval(() => { void refresh() }, 6000)
+        return () => clearInterval(timer)
+      }, [refresh])
+
+      const profileName = (profileId) => profiles.find(profile => profile.id === profileId)?.name ?? '—'
+
+      const openWorkspace = async (entry) => {
+        setBusy(`open:${entry.id}`)
+        setFailure(null)
+        setNotice(null)
+        try {
+          const opened = await callApi('workspace/open', { workspace: entry.id })
+          if (!opened.windowOpened) setNotice({ message: t('workspaces.windowBlocked'), url: opened.url })
+          await refresh()
+        } catch (error) {
+          setFailure(describeFailure(t, error))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const stopWorkspace = async (entry) => {
+        setBusy(`stop:${entry.id}`)
+        setFailure(null)
+        try {
+          await callApi('workspace/stop', { workspace: entry.id })
+          await refresh()
+        } catch (error) {
+          setFailure(describeFailure(t, error))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const removeWorkspace = async (entry) => {
+        setBusy(`delete:${entry.id}`)
+        setFailure(null)
+        try {
+          await callApi('workspace/delete', { workspace: entry.id })
+          setDeleteTarget(null)
+          await refresh()
+        } catch (error) {
+          setFailure(describeFailure(t, error))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const openPicker = () => {
+        const fallback = profiles.find(profile => profile.connected)?.id ?? profiles[0]?.id ?? ''
+        if (fallback === '') return
+        setPicker({ profileId: fallback })
+      }
+
+      const pick = async (profileId, dir) => {
+        setPicker(null)
+        setBusy('pick')
+        setFailure(null)
+        setNotice(null)
+        try {
+          const opened = await callApi('workspace/open-path', { profileId, dir })
+          if (!opened.windowOpened) setNotice({ message: t('workspaces.windowBlocked'), url: opened.url })
+          await refresh()
+        } catch (error) {
+          setFailure(describeFailure(t, error))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const pickerDialog = picker === null ? null : el(WorkspacePicker, {
+        t,
+        profiles,
+        initialProfileId: picker.profileId,
+        onCancel: () => setPicker(null),
+        onPick: (profileId, dir) => { void pick(profileId, dir) },
+      })
+
+      const deleteDialog = deleteTarget === null ? null : el('div', {
+        className: 'rssh-overlay',
+        role: 'dialog',
+        'aria-modal': true,
+        'aria-label': t('workspaces.delete'),
+      },
+      el('div', { className: 'rssh-dialog rssh-dialog-slim' },
+        el('h2', { className: 'rssh-dialog-title' }, t('workspaces.delete')),
+        el('p', { className: 'rssh-hint' }, `${t('workspaces.deleteConfirm')} ${deleteTarget.name}`),
+        el('div', { className: 'rssh-form-actions' },
+          el(Button, { label: t('common.cancel'), variant: 'ghost', onClick: () => setDeleteTarget(null) }),
+          el(Button, {
+            label: t('workspaces.delete'), variant: 'danger',
+            disabled: busy === `delete:${deleteTarget.id}`,
+            onClick: () => { void removeWorkspace(deleteTarget) },
+          }),
+        ),
+      ),
+      )
+
+      return el('div', { className: 'rssh-page' },
+        el('style', null, CSS),
+        el('div', { className: 'rssh-head' },
+          el('div', { className: 'rssh-head-title' },
+            el('h1', null, t('workspaces.title')),
+            el('p', { className: 'rssh-subtitle' }, t('workspaces.subtitle')),
+          ),
+          el('div', { className: 'rssh-head-actions' },
+            el(Button, {
+              label: busy === 'pick' ? t('workspaces.opening') : t('workspaces.new'),
+              variant: 'primary',
+              disabled: profiles.length === 0 || busy === 'pick',
+              onClick: () => openPicker(),
+            }),
+          ),
+        ),
+        failure === null ? null : el('div', { className: 'rssh-error', role: 'alert' },
+          el('div', { className: 'rssh-error-text' },
+            el('span', { className: 'rssh-error-message' }, failure.message),
+            failure.detail ? el('span', { className: 'rssh-error-detail' }, failure.detail) : null,
+          ),
+          el('div', { className: 'rssh-error-actions' },
+            el(Button, { label: t('common.dismiss'), variant: 'ghost', small: true, onClick: () => setFailure(null) }),
+          ),
+        ),
+        notice === null ? null : el('div', { className: 'rssh-notice' },
+          el('span', null, notice.message),
+          el('a', { href: notice.url, target: '_blank', rel: 'noreferrer' }, notice.url),
+        ),
+        el('div', { className: 'rssh-ws-body' },
+          loading
+            ? el('div', { className: 'rssh-pane-empty' }, t('common.loading'))
+            : workspaces.length === 0
+              ? el('div', { className: 'rssh-pane-empty' },
+                el('div', { className: 'rssh-empty-art' }, el(WorkspaceIcon, { size: 32 })),
+                el('h2', null, t('workspaces.empty')),
+                el(Button, {
+                  label: t('workspaces.new'), variant: 'primary',
+                  disabled: profiles.length === 0,
+                  onClick: () => openPicker(),
+                }),
+              )
+              : workspaces.map(entry => el('div', { key: entry.id, className: 'rssh-ws-card' },
+                el('div', { className: 'rssh-ws-main' },
+                  el('div', { className: 'rssh-ws-title' },
+                    el(StatusDot, { ok: entry.running }),
+                    el('span', { className: 'rssh-ws-name' }, entry.name),
+                    el('span', { className: `rssh-pill${entry.running ? ' is-on' : ''}` },
+                      entry.running ? t('workspaces.running') : t('workspaces.idle')),
+                  ),
+                  el('div', { className: 'rssh-ws-meta' },
+                    `${profileName(entry.profileId)} · ${entry.dir}`,
+                    Number.isInteger(entry.port) ? ` · ${t('workspaces.port')} ${entry.port}` : '',
+                  ),
+                  el('div', { className: 'rssh-ws-hint' }, t('workspaces.agentHint')),
+                ),
+                el('div', { className: 'rssh-ws-actions' },
+                  el(Button, {
+                    label: busy === `open:${entry.id}` ? t('workspaces.opening') : t('workspaces.open'),
+                    variant: 'primary', small: true,
+                    disabled: busy !== '',
+                    onClick: () => { void openWorkspace(entry) },
+                  }),
+                  entry.running ? el(Button, {
+                    label: t('workspaces.stop'), variant: 'ghost', small: true,
+                    disabled: busy !== '',
+                    onClick: () => { void stopWorkspace(entry) },
+                  }) : null,
+                  el(Button, {
+                    label: t('workspaces.delete'), variant: 'ghost-danger', small: true,
+                    disabled: busy !== '',
+                    onClick: () => setDeleteTarget(entry),
+                  }),
+                ),
+              )),
+        ),
+        pickerDialog,
+        deleteDialog,
+      )
+    }
+
     const CSS = `
       .rssh-page { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); font-size: 14px; line-height: 1.55; }
       .rssh-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: calc(28px + var(--dsh-frame-top-clearance, 0px)) clamp(24px, 4vw, 48px) 18px; }
@@ -1680,6 +2171,24 @@ window.__ModuleLoader__.load({
       .rssh-form-section-title { margin: 0; font-size: 13px; font-weight: 500; color: var(--dsw-alias-label-secondary); }
       .rssh-form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
       .rssh-form-error { margin: 0; color: var(--dsw-alias-state-error-primary); font-size: 12px; white-space: pre-line; }
+      .rssh-dialog-slim { width: min(420px, 100%); gap: 12px; }
+      .rssh-ws-body { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; padding: 18px clamp(24px, 4vw, 48px) 28px; border-top: 1px solid var(--dsw-alias-border-l1); }
+      .rssh-ws-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md, 12px); background: var(--dsw-alias-bg-layer-1); }
+      .rssh-ws-card:hover { border-color: var(--dsw-alias-border-l3); }
+      .rssh-ws-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+      .rssh-ws-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .rssh-ws-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+      .rssh-ws-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+      .rssh-ws-hint { color: var(--dsw-alias-label-caption); font-size: 12px; }
+      .rssh-ws-actions { display: flex; flex: none; align-items: center; gap: 6px; }
+      .rssh-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 clamp(24px, 4vw, 48px) 12px; padding: 10px 12px; border: 0.5px solid var(--dsw-alias-border-l4); border-radius: var(--dsw-radius-md, 12px); background: var(--dsw-alias-bg-layer-1); font-size: 13px; }
+      .rssh-notice a { color: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary)); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+      .rssh-ws-browser { display: flex; flex-direction: column; max-height: 236px; overflow: auto; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md, 12px); background: var(--dsw-alias-bg-base); }
+      .rssh-ws-browser-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base); }
+      .rssh-ws-browser-head .rssh-mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+      .rssh-ws-browser-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; border-bottom: 1px solid var(--dsw-alias-border-l1); color: var(--dsw-alias-label-primary); background: transparent; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+      .rssh-ws-browser-row:hover { background: var(--dsw-alias-interactive-bg-hover); }
+      .rssh-ws-browser-row:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary)); outline-offset: -2px; }
       @media (max-width: 900px) {
         .rssh-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
         .rssh-profiles { max-height: 34vh; border-right: 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
@@ -1710,6 +2219,11 @@ window.__ModuleLoader__.load({
           key: 'remote-ssh',
           locale: NS,
         }, RemoteSshPage))
+        ctx.slots.inject('main', () => ctx.slots.register({
+          name: 'main',
+          key: 'remote-ssh-workspaces',
+          locale: NS,
+        }, WorkspacesPage))
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist',
           id: 'remote-ssh',
@@ -1717,6 +2231,13 @@ window.__ModuleLoader__.load({
           locale: NS,
           label: () => t('panel.label'),
         }, SidebarIcon))
+        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+          name: 'sidebar.panellist',
+          id: 'remote-ssh-workspaces',
+          order: 21,
+          locale: NS,
+          label: () => t('workspaces.label'),
+        }, WorkspaceIcon))
       },
     }
   },

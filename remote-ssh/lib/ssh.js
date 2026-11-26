@@ -11,11 +11,27 @@ import {
 } from './util.js'
 
 const DEFAULT_SSH = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'OpenSSH', 'ssh.exe')
+// One helper answers every prompt. When the jump host carries its own key, the
+// prompt text names that key file, so the helper can route the bastion prompt to
+// the jump secret and everything else to the primary one.
 const ASKPASS_SCRIPT = [
   '@echo off',
+  'setlocal enableextensions',
+  'if "%DSH_REMOTE_SSH_ASKPASS_JUMP_MATCH%"=="" goto rssh_primary',
+  'echo %* | findstr /I /L /C:"%DSH_REMOTE_SSH_ASKPASS_JUMP_MATCH%" >nul 2>&1',
+  'if errorlevel 1 goto rssh_primary',
+  'type "%DSH_REMOTE_SSH_ASKPASS_JUMP_FILE%"',
+  'exit /b 0',
+  ':rssh_primary',
   'type "%DSH_REMOTE_SSH_ASKPASS_FILE%"',
   '',
 ].join('\r\n')
+
+/** Quote one word of a ProxyCommand line; the client hands that line to a shell. */
+function proxyWord(value) {
+  const text = String(value)
+  return /\s/u.test(text) ? `"${text}"` : text
+}
 
 /** Choose the OpenSSH client executable, preferring the Windows system copy. */
 function resolveSshPath() {
@@ -119,30 +135,11 @@ export class SshTransport {
     this.askpassReady = true
   }
 
-  /** Write one secret to a short-lived file and return its environment plus cleanup. */
-  prepareSecret(secret) {
-    if (typeof secret !== 'string' || secret.length === 0) return null
-    if (/\r|\n/u.test(secret)) {
-      throw new RemoteSshError('invalid-profile', 'Passwords and key passphrases cannot contain line breaks.')
-    }
-    this.ensureAskpass()
+  /** Write one short-lived secret file; an empty secret becomes an empty answer. */
+  writeSecret(secret) {
     const file = join(this.tempDir, `secret-${randomUUID().slice(0, 8)}.txt`)
-    writeFileSync(file, `${secret}\n`, { encoding: 'utf8', mode: 0o600 })
-    let removed = false
-    const cleanup = () => {
-      if (removed) return
-      removed = true
-      try { unlinkSync(file) } catch { /* already gone */ }
-    }
-    return {
-      env: {
-        SSH_ASKPASS: this.askpassPath,
-        SSH_ASKPASS_REQUIRE: 'force',
-        DISPLAY: ':0',
-        DSH_REMOTE_SSH_ASKPASS_FILE: file,
-      },
-      cleanup,
-    }
+    writeFileSync(file, secret.length > 0 ? `${secret}\n` : '', { encoding: 'utf8', mode: 0o600 })
+    return file
   }
 
   /** Environment for one SSH child, including the askpass secrets when needed. */
@@ -151,15 +148,49 @@ export class SshTransport {
     delete env.SSH_ASKPASS
     delete env.SSH_ASKPASS_REQUIRE
     delete env.DSH_REMOTE_SSH_ASKPASS_FILE
-    let secret = ''
-    if (profile.authMethod === 'password') secret = profile.password ?? ''
-    else if (profile.authMethod === 'key') secret = profile.passphrase ?? ''
-    const prepared = this.prepareSecret(secret)
-    if (prepared === null) {
-      return { env, cleanup: () => {} }
+    delete env.DSH_REMOTE_SSH_ASKPASS_JUMP_FILE
+    delete env.DSH_REMOTE_SSH_ASKPASS_JUMP_MATCH
+    let primary = ''
+    if (profile.authMethod === 'password') primary = profile.password ?? ''
+    else if (profile.authMethod === 'key') primary = profile.passphrase ?? ''
+    // A keyed jump host authenticates in a nested ssh child that inherits this
+    // environment, so its passphrase needs its own file and a prompt marker.
+    const jumpKeyPath = typeof profile.jump?.keyPath === 'string' ? profile.jump.keyPath : ''
+    const jumpSecret = jumpKeyPath.length > 0 ? profile.jump?.passphrase ?? '' : ''
+    if (primary.length === 0 && jumpSecret.length === 0) return { env, cleanup: () => {} }
+    if (/\r|\n/u.test(primary) || /\r|\n/u.test(jumpSecret)) {
+      throw new RemoteSshError('invalid-profile', 'Passwords and key passphrases cannot contain line breaks.')
     }
-    Object.assign(env, prepared.env)
-    return { env, cleanup: prepared.cleanup }
+    this.ensureAskpass()
+    const files = []
+    try {
+      const primaryFile = this.writeSecret(primary)
+      files.push(primaryFile)
+      const jumpFile = jumpSecret.length > 0 ? this.writeSecret(jumpSecret) : ''
+      if (jumpFile.length > 0) files.push(jumpFile)
+      Object.assign(env, {
+        SSH_ASKPASS: this.askpassPath,
+        SSH_ASKPASS_REQUIRE: 'force',
+        DISPLAY: ':0',
+        DSH_REMOTE_SSH_ASKPASS_FILE: primaryFile,
+        DSH_REMOTE_SSH_ASKPASS_JUMP_FILE: jumpFile,
+        DSH_REMOTE_SSH_ASKPASS_JUMP_MATCH: jumpSecret.length > 0 ? expandLocalPath(jumpKeyPath) : '',
+      })
+    } catch (error) {
+      for (const file of files) {
+        try { unlinkSync(file) } catch { /* already gone */ }
+      }
+      throw error
+    }
+    let removed = false
+    const cleanup = () => {
+      if (removed) return
+      removed = true
+      for (const file of files) {
+        try { unlinkSync(file) } catch { /* already gone */ }
+      }
+    }
+    return { env, cleanup }
   }
 
   /** Translate one profile into OpenSSH options. */
@@ -175,16 +206,17 @@ export class SshTransport {
       '-p', String(profile.port ?? 22),
     ]
     if (profile.authMethod === 'key' && profile.keyPath) args.push('-i', expandLocalPath(profile.keyPath))
+    const jumpHasKey = Boolean(profile.jump?.host && profile.jump?.keyPath)
     if (profile.authMethod === 'password') {
-      // A jump host authenticates with its own keys or agent, so public-key
-      // authentication must stay available for that leg; a direct connection
-      // keeps password-only authentication deterministic.
-      const jump = Boolean(profile.jump?.host)
+      // A jump host that authenticates with its own agent or keys needs public-key
+      // authentication on the shared connection; a keyed jump host gets its own
+      // nested connection, so password-only authentication stays deterministic.
+      const sharedJump = Boolean(profile.jump?.host) && !jumpHasKey
       args.push(
-        '-o', jump ? 'PreferredAuthentications=publickey,password,keyboard-interactive' : 'PreferredAuthentications=password,keyboard-interactive',
+        '-o', sharedJump ? 'PreferredAuthentications=publickey,password,keyboard-interactive' : 'PreferredAuthentications=password,keyboard-interactive',
         '-o', 'BatchMode=no',
       )
-      if (!jump) args.push('-o', 'PubkeyAuthentication=no')
+      if (!sharedJump) args.push('-o', 'PubkeyAuthentication=no')
     } else {
       const hasSecret = profile.authMethod === 'key' && Boolean(profile.passphrase)
       args.push(
@@ -196,8 +228,31 @@ export class SshTransport {
       if (profile.authMethod === 'key' && profile.keyPath) args.push('-o', 'IdentitiesOnly=yes')
     }
     if (profile.jump?.host) {
-      const jumpUser = profile.jump.username ? `${profile.jump.username}@` : ''
-      args.push('-J', `${jumpUser}${profile.jump.host}:${profile.jump.port ?? 22}`)
+      const jumpPort = String(profile.jump.port ?? 22)
+      if (jumpHasKey) {
+        // `-J` would reuse this connection's identity options for the bastion, so
+        // a jump host keyed with its own file runs as a nested ssh that only the
+        // bastion sees; `-W %h:%p` relays the target through it.
+        const nested = [
+          proxyWord(this.ssh),
+          '-W', '%h:%p',
+          '-p', jumpPort,
+          '-o', 'ConnectTimeout=10',
+          '-o', `StrictHostKeyChecking=${strict}`,
+          '-o', 'LogLevel=ERROR',
+          '-o', 'PreferredAuthentications=publickey',
+          '-o', 'NumberOfPasswordPrompts=1',
+          '-i', proxyWord(expandLocalPath(profile.jump.keyPath)),
+          '-o', 'IdentitiesOnly=yes',
+          '-o', profile.jump.passphrase ? 'BatchMode=no' : 'BatchMode=yes',
+        ]
+        if (profile.jump.username) nested.push('-l', proxyWord(profile.jump.username))
+        nested.push(proxyWord(profile.jump.host))
+        args.push('-o', `ProxyCommand=${nested.join(' ')}`)
+      } else {
+        const jumpUser = profile.jump.username ? `${profile.jump.username}@` : ''
+        args.push('-J', `${jumpUser}${profile.jump.host}:${jumpPort}`)
+      }
     }
     if (tunnel) {
       args.push(

@@ -71,6 +71,18 @@ async function dispatch(manager, action, input) {
       return manager.stopTunnel(input.tunnelId)
     case 'tunnel/list':
       return manager.listTunnels(input.profile)
+    case 'workspace/list':
+      return manager.workspaces.list()
+    case 'workspace/save':
+      return manager.workspaces.save(input.workspace)
+    case 'workspace/delete':
+      return manager.workspaces.remove(input.workspace)
+    case 'workspace/open':
+      return manager.workspaces.open(input.workspace, { window: input.window !== false })
+    case 'workspace/open-path':
+      return manager.workspaces.openPath(input)
+    case 'workspace/stop':
+      return manager.workspaces.stop(input.workspace)
     default:
       throw new RemoteSshError('unknown-action', `Unknown Remote SSH action: ${String(action)}`)
   }

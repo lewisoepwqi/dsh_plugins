@@ -1,9 +1,10 @@
 /** Connection, task, and tunnel orchestration for the Remote SSH Host plugin. */
 
 import { expandRemotePath, intInRange, newId, RemoteSshError, safeSshToken, shellQuote } from './util.js'
-import { ProfileStore } from './store.js'
+import { ProfileStore, redact } from './store.js'
 import { findFreePort, SshTransport } from './ssh.js'
 import { pickKeyFile as pickLocalKeyFile } from './picker.js'
+import { RemoteWorkspaces } from './workspaces.js'
 
 const TASK_OUTPUT_LIMIT = 512000
 const DEFAULT_TASK_TIMEOUT_SECONDS = 600
@@ -102,12 +103,14 @@ class Task {
 export class RemoteSshManager {
   constructor({ credentials, logger } = {}) {
     this.logger = logger
+    this.credentials = credentials
     this.store = new ProfileStore(credentials, logger)
     this.transport = new SshTransport({ logger })
     this.connections = new Map()
     this.tasks = new Map()
     this.tunnels = new Map()
     this.connecting = new Map()
+    this.workspaces = new RemoteWorkspaces({ manager: this, credentials, logger })
   }
 
   /** Return a live logical connection, connecting first when needed. */
@@ -154,11 +157,8 @@ export class RemoteSshManager {
   /** Secret-free profile projection with current connection facts. */
   profileView(profile) {
     const connection = this.connections.get(profile.id)
-    const { password, passphrase, hasPassword, hasPassphrase, ...visible } = profile
     return {
-      ...visible,
-      hasPassword: hasPassword ?? typeof password === 'string',
-      hasPassphrase: hasPassphrase ?? typeof passphrase === 'string',
+      ...redact(profile),
       connected: connection !== undefined,
       ...connection !== undefined ? { home: connection.home, connectedAt: connection.connectedAt } : {},
     }

@@ -37,7 +37,24 @@ function normalizeProfile(raw, existing, profiles) {
     }
     const jumpUsername = typeof raw.jump.username === 'string' ? raw.jump.username.trim() : ''
     if (jumpUsername.length > 0) safeSshToken(jumpUsername, 'Jump host username')
+    const jumpKeyPath = typeof raw.jump.keyPath === 'string' ? raw.jump.keyPath.trim() : ''
     jump = { host: jumpHost, port: jumpPort, username: jumpUsername }
+    if (jumpKeyPath.length > 0) {
+      jump.keyPath = jumpKeyPath
+      // Like the target key, an omitted passphrase keeps the stored one, but only
+      // while the key path is unchanged: a different key must not inherit a
+      // passphrase that was saved for the previous one.
+      const stored = existing?.jump !== undefined && existing.jump.keyPath === jumpKeyPath ? existing.jump.passphrase : undefined
+      const jumpPassphrase = typeof raw.jump.passphrase === 'string' && raw.jump.passphrase.length > 0
+        ? raw.jump.passphrase
+        : stored
+      if (typeof jumpPassphrase === 'string' && jumpPassphrase.length > 0) {
+        if (/\r|\n/u.test(jumpPassphrase)) {
+          throw new RemoteSshError('invalid-profile', 'Key passphrases cannot contain line breaks.')
+        }
+        jump.passphrase = jumpPassphrase
+      }
+    }
   }
 
   const id = typeof existing?.id === 'string' ? existing.id : (typeof raw.id === 'string' && raw.id.length > 0 ? raw.id : newId('profile'))
@@ -90,13 +107,19 @@ function parseState(record) {
   return { version: 1, profiles }
 }
 
-/** Public, secret-free projection of one profile. */
-function redact(profile) {
-  const { password, passphrase, ...visible } = profile
+/** Public, secret-free projection of one profile; safe to apply twice. */
+export function redact(profile) {
+  const { password, passphrase, jump, hasPassword, hasPassphrase, ...visible } = profile
+  let jumpVisible
+  if (jump !== undefined && jump !== null) {
+    const { passphrase: jumpPassphrase, hasPassphrase: jumpHasPassphrase, ...jumpRest } = jump
+    jumpVisible = { ...jumpRest, hasPassphrase: jumpHasPassphrase ?? typeof jumpPassphrase === 'string' }
+  }
   return {
     ...visible,
-    hasPassword: typeof password === 'string',
-    hasPassphrase: typeof passphrase === 'string',
+    ...jumpVisible !== undefined ? { jump: jumpVisible } : {},
+    hasPassword: hasPassword ?? typeof password === 'string',
+    hasPassphrase: hasPassphrase ?? typeof passphrase === 'string',
   }
 }
 
