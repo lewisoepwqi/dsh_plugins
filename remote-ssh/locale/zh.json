@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "远程 SSH",
+    "description": "从 Windows 通过 SSH 连接 Ubuntu 或 Linux 服务器，浏览远端目录，在选定的文件夹中执行非交互式开发命令，并把远端端口映射到本机 127.0.0.1。打开侧边栏的「远程 SSH」即可保存连接配置。配置保存在 Harness 凭据存储中，已保存的密码和私钥口令不会回传给浏览器。需要 Windows OpenSSH 客户端，以及带 bash、coreutils 和 GNU find 的服务器。命令以非交互方式运行，Host 可用已保存的配置调用 remote_ssh 工具；隧道只监听本机回环地址。"
+  }
+}

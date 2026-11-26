@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Remote SSH",
+    "description": "Connect from Windows to an Ubuntu or Linux server over SSH, browse remote directories, run non-interactive development commands in a chosen folder, and open localhost port forwards. Open the Remote SSH entry in the sidebar to save a connection profile. Profiles live in the Harness credential store; saved passwords and key passphrases are never sent back to the browser. Requires the Windows OpenSSH client and a server with bash, coreutils, and GNU find. Commands run non-interactively, the Host can call the remote_ssh tool with saved profiles, and tunnels listen only on 127.0.0.1."
+  }
+}
